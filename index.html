@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi semana rica">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e75480">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E">
+<title>Planificador Semanal de Comidas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap');
+
+  :root{
+    --rosa-fondo: #fff5f7;
+    --rosa-suave: #ffe0e9;
+    --rosa-medio: #ffb8cf;
+    --rosa-fuerte: #e75480;
+    --rosa-oscuro: #b3315f;
+    --texto: #4a2436;
+  }
+
+  body[data-tema="lavanda"]{
+    --rosa-fondo: #f6f3ff;
+    --rosa-suave: #e5dbff;
+    --rosa-medio: #c7b3ff;
+    --rosa-fuerte: #8a63e8;
+    --rosa-oscuro: #5c3fb0;
+    --texto: #362a5c;
+  }
+
+  body[data-tema="celeste"]{
+    --rosa-fondo: #f0f9ff;
+    --rosa-suave: #d6f0ff;
+    --rosa-medio: #a9dcff;
+    --rosa-fuerte: #2e9bd6;
+    --rosa-oscuro: #1c6f9c;
+    --texto: #163a4d;
+  }
+
+  body[data-tema="verde"]{
+    --rosa-fondo: #f3faf1;
+    --rosa-suave: #dcf2d4;
+    --rosa-medio: #b3e0a0;
+    --rosa-fuerte: #5fa042;
+    --rosa-oscuro: #3d6b29;
+    --texto: #294a1e;
+  }
+
+  body[data-tema="durazno"]{
+    --rosa-fondo: #fff8f0;
+    --rosa-suave: #ffe6cc;
+    --rosa-medio: #ffc38a;
+    --rosa-fuerte: #e8823a;
+    --rosa-oscuro: #b3591f;
+    --texto: #5c3319;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--rosa-fondo);
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--texto);
+    padding: 32px 16px 60px;
+  }
+
+  .contenedor{
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom: 28px;
+  }
+
+  header h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--rosa-oscuro);
+    margin: 0 0 6px;
+    letter-spacing: -0.5px;
+  }
+
+  header p{
+    margin:0;
+    font-size: 15px;
+    color: var(--rosa-fuerte);
+    font-weight: 600;
+  }
+
+  .tabla-semana{
+    display: grid;
+    grid-template-columns: 90px repeat(7, 1fr);
+    gap: 6px;
+    background: var(--rosa-medio);
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(231, 84, 128, 0.15);
+  }
+
+  .celda{
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 8px;
+    min-height: 74px;
+    position: relative;
+  }
+
+  .texto-editable{
+    outline: none;
+    font-size: 13px;
+    line-height: 1.4;
+    padding-right: 20px;
+    min-height: 18px;
+  }
+  .texto-editable:focus{
+    box-shadow: inset 0 0 0 2px var(--rosa-fuerte);
+    border-radius: 6px;
+  }
+  .texto-editable:empty:before{
+    content: attr(data-placeholder);
+    color: #d9a9bb;
+  }
+
+  .iconos-receta{
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    display:flex;
+    gap: 3px;
+  }
+
+  .boton-receta{
+    all: unset;
+    cursor:pointer;
+    font-size: 12px;
+    line-height:1;
+    opacity: .3;
+    padding: 1px;
+  }
+  .boton-receta:hover{
+    background:transparent;
+    opacity: .6;
+  }
+  .iconos-receta.tiene-link .boton-receta{
+    opacity: 1;
+  }
+
+  .boton-editar-receta{
+    all: unset;
+    cursor:pointer;
+    font-size: 10px;
+    line-height:1;
+    color: var(--rosa-medio);
+    padding: 1px;
+    display:none;
+  }
+  .boton-editar-receta:hover{
+    background:transparent;
+    color: var(--rosa-fuerte);
+  }
+  .iconos-receta.tiene-link .boton-editar-receta{
+    display:inline-block;
+  }
+
+  .encabezado-dia{
+    background: var(--rosa-fuerte);
+    color: #fff;
+    text-align:center;
+    font-weight:700;
+    font-family:'Fraunces', serif;
+    font-size: 15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius: 12px;
+    padding: 10px 4px;
+  }
+
+  .etiqueta-comida{
+    background: var(--rosa-oscuro);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size: 13px;
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align:center;
+  }
+
+  .esquina{
+    background: transparent;
+  }
+
+  .barra-inferior{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top: 26px;
+  }
+
+  button{
+    font-family:'Nunito Sans', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 2px solid var(--rosa-fuerte);
+    background: #fff;
+    color: var(--rosa-fuerte);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  button:hover{
+    background: var(--rosa-fuerte);
+    color:#fff;
+  }
+
+  .seccion-compras{
+    margin-top: 40px;
+  }
+
+  .seccion-compras h2{
+    font-family:'Fraunces', serif;
+    font-size: 24px;
+    color: var(--rosa-oscuro);
+    text-align:center;
+    margin: 0 0 16px;
+  }
+
+  .grilla-compras{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .tarjeta-compra{
+    background:#fff;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(231, 84, 128, 0.12);
+    border-top: 6px solid var(--rosa-fuerte);
+  }
+
+  .tarjeta-compra h3{
+    margin: 0 0 10px;
+    font-family:'Fraunces', serif;
+    font-size: 17px;
+    color: var(--rosa-oscuro);
+  }
+
+  .lista-items{
+    list-style:none;
+    margin:0;
+    padding:0;
+    min-height: 40px;
+  }
+
+  .lista-items li{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding: 5px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed var(--rosa-suave);
+  }
+
+  .lista-items li input[type="checkbox"]{
+    accent-color: var(--rosa-fuerte);
+    width:16px;
+    height:16px;
+    flex-shrink:0;
+  }
+
+  .lista-items li span{
+    flex:1;
+    outline:none;
+  }
+
+  .lista-items li span.tachado{
+    text-decoration: line-through;
+    opacity:.5;
+  }
+
+  .lista-items li button{
+    border:none;
+    background:transparent;
+    color: var(--rosa-medio);
+    font-size:15px;
+    padding: 0 4px;
+    cursor:pointer;
+  }
+  .lista-items li button:hover{
+    color: var(--rosa-fuerte);
+    background:transparent;
+  }
+
+  .agregar-item{
+    display:flex;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .agregar-item input[type="text"]{
+    flex:1;
+    border: 1.5px solid var(--rosa-suave);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-family:'Nunito Sans', sans-serif;
+    font-size: 13px;
+    outline:none;
+  }
+  .agregar-item input[type="text"]:focus{
+    border-color: var(--rosa-fuerte);
+  }
+
+  .agregar-item button{
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px){
+    .grilla-compras{ grid-template-columns: 1fr; }
+  }
+
+  .apartado-semana{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background:#fff;
+    border-radius: 999px;
+    padding: 10px 20px;
+    margin: 0 auto 24px;
+    width: fit-content;
+    box-shadow: 0 6px 18px rgba(231, 84, 128, 0.12);
+    font-size: 14px;
+  }
+
+  .apartado-semana span.etiqueta{
+    font-weight:700;
+    color: var(--rosa-oscuro);
+    font-family:'Fraunces', serif;
+  }
+
+  .apartado-semana input[type="text"]{
+    border: none;
+    border-bottom: 2px solid var(--rosa-suave);
+    text-align:center;
+    font-family:'Nunito Sans', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    color: var(--texto);
+    padding: 4px 6px;
+    width: 110px;
+    outline:none;
+  }
+  .apartado-semana input[type="text"]:focus{
+    border-bottom-color: var(--rosa-fuerte);
+  }
+
+  .apartado-semana button{
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  @media print{
+    body{ background:#fff; padding:0; }
+    .barra-inferior{ display:none; }
+    .tabla-semana{ box-shadow:none; }
+    .agregar-item{ display:none; }
+    .apartado-semana button{ display:none; }
+  }
+
+  @media (max-width: 800px){
+    .tabla-semana{
+      grid-template-columns: 60px repeat(7, minmax(90px,1fr));
+      overflow-x:auto;
+      font-size: 12px;
+    }
+    .contenedor{ overflow-x:auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <h1>Mi semana rica 🌸</h1>
+      <p>Desayuno · Almuerzo · Merienda · Cena</p>
+    </header>
+
+    <div class="apartado-semana">
+      <span class="etiqueta">Semana del</span>
+      <input type="text" id="fecha-desde" placeholder="ej: 13/07" oninput="guardarEstado()">
+      <span class="etiqueta">al</span>
+      <input type="text" id="fecha-hasta" placeholder="ej: 19/07" oninput="guardarEstado()">
+      <button onclick="usarSemanaActual()">Usar semana actual</button>
+    </div>
+
+    <div class="tabla-semana" id="tabla">
+      <div class="celda esquina"></div>
+      <div class="encabezado-dia">Lunes</div>
+      <div class="encabezado-dia">Martes</div>
+      <div class="encabezado-dia">Miércoles</div>
+      <div class="encabezado-dia">Jueves</div>
+      <div class="encabezado-dia">Viernes</div>
+      <div class="encabezado-dia">Sábado</div>
+      <div class="encabezado-dia">Domingo</div>
+
+      <div class="etiqueta-comida">Desayuno</div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+
+      <div class="etiqueta-comida">Almuerzo</div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+
+      <div class="etiqueta-comida">Merienda</div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+
+      <div class="etiqueta-comida">Cena</div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+      <div class="celda" contenteditable="true" data-placeholder="..."></div>
+    </div>
+
+    <div class="seccion-compras">
+      <h2>Lista de compras 🛒</h2>
+      <div class="grilla-compras">
+
+        <div class="tarjeta-compra">
+          <h3>🥩 Carnicería</h3>
+          <ul class="lista-items" id="lista-carnes"></ul>
+          <div class="agregar-item">
+            <input type="text" id="input-carnes" placeholder="Ej: milanesas" onkeydown="if(event.key==='Enter')agregarItem('carnes')">
+            <button onclick="agregarItem('carnes')">Agregar</button>
+          </div>
+        </div>
+
+        <div class="tarjeta-compra">
+          <h3>🥬 Verdulería</h3>
+          <ul class="lista-items" id="lista-verduleria"></ul>
+          <div class="agregar-item">
+            <input type="text" id="input-verduleria" placeholder="Ej: tomate" onkeydown="if(event.key==='Enter')agregarItem('verduleria')">
+            <button onclick="agregarItem('verduleria')">Agregar</button>
+          </div>
+        </div>
+
+        <div class="tarjeta-compra">
+          <h3>🛒 Supermercado</h3>
+          <ul class="lista-items" id="lista-supermercado"></ul>
+          <div class="agregar-item">
+            <input type="text" id="input-supermercado" placeholder="Ej: leche" onkeydown="if(event.key==='Enter')agregarItem('supermercado')">
+            <button onclick="agregarItem('supermercado')">Agregar</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="barra-inferior">
+      <button onclick="window.print()">Imprimir / Guardar como PDF</button>
+      <button onclick="cambiarColor()">Cambiar colores 🎨</button>
+      <button onclick="limpiar()">Vaciar todo</button>
+    </div>
+  </div>
+
+  <script>
+    function limpiar(){
+      document.querySelectorAll('.texto-editable').forEach(c => c.innerText = '');
+      document.querySelectorAll('.iconos-receta').forEach(i => {
+        delete i.dataset.link;
+        i.classList.remove('tiene-link');
+      });
+      ['carnes','verduleria','supermercado'].forEach(cat => {
+        document.getElementById('lista-' + cat).innerHTML = '';
+      });
+      try{
+        localStorage.removeItem(CLAVE_GUARDADO);
+      }catch(e){}
+    }
+
+    function pedirLink(iconos){
+      const actual = iconos.dataset.link || '';
+      const nuevo = prompt('Pegá el link del video de la receta (dejalo vacío para quitarlo):', actual);
+      if(nuevo === null) return;
+      const limpio = nuevo.trim();
+      if(limpio){
+        iconos.dataset.link = limpio;
+        iconos.classList.add('tiene-link');
+      } else {
+        delete iconos.dataset.link;
+        iconos.classList.remove('tiene-link');
+      }
+      guardarEstado();
+    }
+
+    function inicializarRecetas(){
+      document.querySelectorAll('.tabla-semana > .celda[contenteditable="true"]').forEach((celda, i) => {
+        const placeholder = celda.getAttribute('data-placeholder') || '';
+        celda.removeAttribute('contenteditable');
+        celda.removeAttribute('data-placeholder');
+        celda.dataset.indice = i;
+
+        const texto = document.createElement('div');
+        texto.className = 'texto-editable';
+        texto.contentEditable = 'true';
+        texto.setAttribute('data-placeholder', placeholder);
+        texto.addEventListener('input', guardarEstado);
+        celda.appendChild(texto);
+
+        const iconos = document.createElement('div');
+        iconos.className = 'iconos-receta';
+        iconos.innerHTML = `
+          <button type="button" class="boton-receta" title="Agregar video de receta">🎥</button>
+          <button type="button" class="boton-editar-receta" title="Editar link">✎</button>
+        `;
+        celda.appendChild(iconos);
+
+        iconos.querySelector('.boton-receta').addEventListener('click', () => {
+          if(iconos.dataset.link){
+            window.open(iconos.dataset.link, '_blank');
+          } else {
+            pedirLink(iconos);
+          }
+        });
+        iconos.querySelector('.boton-editar-receta').addEventListener('click', (e) => {
+          e.stopPropagation();
+          pedirLink(iconos);
+        });
+      });
+    }
+    inicializarRecetas();
+
+    const temas = ['rosa','lavanda','celeste','verde','durazno'];
+    let indiceTema = 0;
+    function cambiarColor(){
+      indiceTema = (indiceTema + 1) % temas.length;
+      const tema = temas[indiceTema];
+      if(tema === 'rosa'){
+        document.body.removeAttribute('data-tema');
+      } else {
+        document.body.setAttribute('data-tema', tema);
+      }
+      guardarEstado();
+    }
+
+    function agregarItemGuardado(categoria, texto, marcado){
+      const lista = document.getElementById('lista-' + categoria);
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <input type="checkbox" ${marcado ? 'checked' : ''} onchange="this.nextElementSibling.classList.toggle('tachado', this.checked); guardarEstado();">
+        <span contenteditable="true" class="${marcado ? 'tachado' : ''}">${texto}</span>
+        <button onclick="this.parentElement.remove(); guardarEstado();" title="Borrar">✕</button>
+      `;
+      lista.appendChild(li);
+      li.querySelector('span').addEventListener('input', guardarEstado);
+    }
+
+    function agregarItem(categoria){
+      const input = document.getElementById('input-' + categoria);
+      const texto = input.value.trim();
+      if(!texto) return;
+      agregarItemGuardado(categoria, texto, false);
+      input.value = '';
+      input.focus();
+      guardarEstado();
+    }
+
+    function usarSemanaActual(){
+      const hoy = new Date();
+      const diaSemana = hoy.getDay(); // 0=domingo, 1=lunes...
+      const offsetLunes = diaSemana === 0 ? -6 : 1 - diaSemana;
+      const lunes = new Date(hoy);
+      lunes.setDate(hoy.getDate() + offsetLunes);
+      const domingo = new Date(lunes);
+      domingo.setDate(lunes.getDate() + 6);
+
+      const formatear = (f) => f.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+      document.getElementById('fecha-desde').value = formatear(lunes);
+      document.getElementById('fecha-hasta').value = formatear(domingo);
+      guardarEstado();
+    }
+
+    const CLAVE_GUARDADO = 'planificador-semana-datos';
+
+    function guardarEstado(){
+      const datos = {
+        fechaDesde: document.getElementById('fecha-desde').value,
+        fechaHasta: document.getElementById('fecha-hasta').value,
+        tema: document.body.getAttribute('data-tema') || 'rosa',
+        comidas: {},
+        recetas: {},
+        compras: {}
+      };
+
+      document.querySelectorAll('.celda[data-indice]').forEach(celda => {
+        const idx = celda.dataset.indice;
+        datos.comidas[idx] = celda.querySelector('.texto-editable').innerText;
+        const iconos = celda.querySelector('.iconos-receta');
+        if(iconos.dataset.link) datos.recetas[idx] = iconos.dataset.link;
+      });
+
+      ['carnes','verduleria','supermercado'].forEach(cat => {
+        const items = [];
+        document.querySelectorAll('#lista-' + cat + ' li').forEach(li => {
+          items.push({
+            texto: li.querySelector('span').innerText,
+            marcado: li.querySelector('input[type="checkbox"]').checked
+          });
+        });
+        datos.compras[cat] = items;
+      });
+
+      try{
+        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(datos));
+      }catch(e){
+        console.error('No se pudo guardar:', e);
+      }
+    }
+
+    function cargarEstado(){
+      let datos;
+      try{
+        datos = JSON.parse(localStorage.getItem(CLAVE_GUARDADO));
+      }catch(e){
+        return;
+      }
+      if(!datos) return;
+
+      if(datos.fechaDesde) document.getElementById('fecha-desde').value = datos.fechaDesde;
+      if(datos.fechaHasta) document.getElementById('fecha-hasta').value = datos.fechaHasta;
+
+      if(datos.tema && datos.tema !== 'rosa'){
+        document.body.setAttribute('data-tema', datos.tema);
+        indiceTema = temas.indexOf(datos.tema);
+      }
+
+      if(datos.comidas){
+        document.querySelectorAll('.celda[data-indice]').forEach(celda => {
+          const idx = celda.dataset.indice;
+          if(datos.comidas[idx] !== undefined){
+            celda.querySelector('.texto-editable').innerText = datos.comidas[idx];
+          }
+        });
+      }
+
+      if(datos.recetas){
+        document.querySelectorAll('.celda[data-indice]').forEach(celda => {
+          const idx = celda.dataset.indice;
+          if(datos.recetas[idx]){
+            const iconos = celda.querySelector('.iconos-receta');
+            iconos.dataset.link = datos.recetas[idx];
+            iconos.classList.add('tiene-link');
+          }
+        });
+      }
+
+      if(datos.compras){
+        Object.keys(datos.compras).forEach(cat => {
+          datos.compras[cat].forEach(item => {
+            agregarItemGuardado(cat, item.texto, item.marcado);
+          });
+        });
+      }
+    }
+
+    cargarEstado();
+  </script>
+</body>
+</html>
